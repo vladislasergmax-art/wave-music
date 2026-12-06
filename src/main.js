@@ -1,14 +1,152 @@
 import './style.css';
-const demo=[['Ночной город','NEON KID','AFTER HOURS','violet'],['Без лишних слов','MIRA','Тихий шум','orange'],['На повторе','SLOWMODE','LOOP','blue'],['Пульс','KOSMO','Частоты','pink'],['До рассвета','LATE NIGHT','02:17 AM','green']].map((x,i)=>({id:i+1,title:x[0],artist:x[1],album:x[2],tone:x[3],duration:['2:48','3:12','2:56','3:41','3:06'][i]}));
-let library=[],favs=JSON.parse(localStorage.getItem('wave-favs')||'[]'),current=demo[0],view='home',query='',scUrl='',playing=false;const audio=new Audio(),files={};const app=document.querySelector('#app');const all=()=>demo.concat(library);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function art(t){return '<div class="art '+(t.tone||'local')+'"><b>'+esc(t.title[0])+'</b></div>'}
-function row(t,i){return '<div class="row"><small>'+(i+1)+'</small>'+art(t)+'<div class="meta"><b>'+esc(t.title)+'</b><span>'+esc(t.artist)+'</span></div><span class="album">'+esc(t.album||'Моя музыка')+'</span><button data-fav="'+t.id+'" class="heart '+(favs.includes(t.id)?'on':'')+'">♥</button><button data-play="'+t.id+'" class="play">▶</button></div>'}
-function home(){return '<div class="eyebrow">ВОЙДИ В СВОЙ РИТМ</div><h1>Твой звук.<br><i>Твои правила.</i></h1><p class="muted">Музыка, которую хочется оставить на повторе.</p><div class="hero"><div><label>WAVE MIX №01</label><h2>Вечер<br>начинается здесь.</h2><p>Подборка для долгих прогулок и своих мыслей.</p><button class="primary" data-play="1">▶ Слушать микс</button></div><div class="vinyl">WAVE<br>AFTER DARK</div></div><div class="section"><h2>Выбирай волну</h2><div class="moods"><button data-mood="1">🌙<b>Ночной вайб</b><small>Медленно и глубоко</small></button><button data-mood="4">⚡<b>На энергии</b><small>Поймать ритм</small></button><button data-mood="2">☁<b>Спокойствие</b><small>Выдохнуть и плыть</small></button></div></div><div class="section"><h2>В ротации</h2><div class="list">'+demo.slice(0,4).map(row).join('')+'</div></div><div class="connect"><b>☁ SoundCloud внутри WAVE</b><p>Вставь ссылку на публичный трек или плейлист.</p><button class="outline" data-view="soundcloud">Подключить ↗</button></div>'}
-function libraryPage(items){let arr=view==='favorites'?items.filter(t=>favs.includes(t.id)):items;return '<div class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ СРЕДА</div><h1>'+({library:'Моя музыка',favorites:'Избранное',search:'Поиск'}[view]||'Музыка')+'</h1><label class="upload">＋ Добавить аудиофайлы<input id="upload" type="file" accept="audio/*" multiple hidden></label><p class="muted">Свои MP3, WAV, M4A и другие файлы</p><div class="list">'+(arr.length?arr.map(row).join(''):'<p class="empty">Пока пусто. Добавь музыку или отметь треки сердечком.</p>')+'</div>'}
-function soundcloud(){let embed=scUrl?'<iframe title="SoundCloud player" width="100%" height="166" scrolling="no" frameborder="0" allow="autoplay" src="https://w.soundcloud.com/player/?url='+encodeURIComponent(scUrl)+'&color=%23a78bfa&visual=true"></iframe>':'<div class="empty">♫<br>Твой SoundCloud появится здесь</div>';return '<div class="eyebrow">ВНЕШНИЙ КАТАЛОГ</div><h1>SoundCloud<span class="orange">.</span></h1><p class="muted">Официальный встроенный плеер для публичных ссылок.</p><div class="scbox"><div class="cloud">☁</div><h2>Добавь ссылку на звук</h2><p>Вставь адрес публичного трека или плейлиста SoundCloud.</p><div class="url"><input id="scinput" placeholder="https://soundcloud.com/artist/track" value="'+esc(scUrl)+'"><button id="load">Открыть</button></div><small>Доступность зависит от автора и региона.</small></div><div class="embed">'+embed+'</div><div class="connect"><b>Полный поиск по каталогу</b><p>Для него понадобится зарегистрированное API-приложение SoundCloud и защищённое хранение ключей.</p><a href="https://soundcloud.com" target="_blank">Открыть SoundCloud ↗</a></div>'}
-function render(){let items=all().filter(t=>(t.title+' '+t.artist+' '+(t.album||'')).toLowerCase().includes(query.toLowerCase()));app.innerHTML='<div class="layout"><aside><div class="logo"><strong>w.</strong><span>WAVE<small>YOUR SOUND SPACE</small></span></div><label>МЕНЮ</label><button data-view="home">⌂　Главная</button><button data-view="search">⌕　Поиск</button><button data-view="library">▤　Моя музыка</button><button data-view="soundcloud">◉　SoundCloud</button><label class="collection">КОЛЛЕКЦИЯ</label><button data-view="favorites">♡　Избранное</button><div class="aside-note">♫<b>Музыка — это место</b><small>Собирай своё звучание.</small></div></aside><main><header><div class="mobilelogo">w. <b>WAVE</b></div><div class="search">⌕ <input id="search" placeholder="Трек, исполнитель или альбом..." value="'+esc(query)+'"></div><div class="avatar">W</div></header><section>'+(view==='home'?home():view==='soundcloud'?soundcloud():libraryPage(items))+'</section></main></div><footer><div class="now">'+art(current)+'<div><b>'+esc(current.title)+'</b><small>'+esc(current.artist)+'</small></div></div><div class="controls"><div><button id="prev">◀</button><button id="toggle" class="big">'+(playing?'Ⅱ':'▶')+'</button><button id="next">▶</button></div><div class="seek"><span id="elapsed">0:00</span><input id="range" type="range" min="0" max="100" value="0"><span>'+(current.duration||'—')+'</span></div></div><div class="volume">♫ <input id="vol" type="range" min="0" max="1" step=".01" value=".8"></div></footer><nav class="mobile-nav"><button data-view="home">⌂<small>Главная</small></button><button data-view="search">⌕<small>Поиск</small></button><button data-view="library">▤<small>Моё</small></button><button data-view="soundcloud">☁<small>Cloud</small></button></nav>';
-app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;query='';render()});app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(+b.dataset.play));app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{let id=+b.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);localStorage.setItem('wave-favs',JSON.stringify(favs));render()});app.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>play(+b.dataset.mood));let s=app.querySelector('#search');s.oninput=e=>{query=e.target.value;if(view!=='search')view='search';let p=s.selectionStart;render();let n=app.querySelector('#search');n.focus();n.setSelectionRange(p,p)};let u=app.querySelector('#upload');if(u)u.onchange=e=>{Array.from(e.target.files).forEach(f=>{let id=Date.now()+Math.random();files[id]=URL.createObjectURL(f);library.push({id,title:f.name.replace(/\.[^.]+$/,''),artist:'Локальный файл',album:'Моя музыка',tone:'local',url:files[id]})});render()};let l=app.querySelector('#load');if(l)l.onclick=()=>{let v=app.querySelector('#scinput').value.trim();if(!/^https?:\/\/(www\.)?soundcloud\.com\//i.test(v))return alert('Вставь корректную ссылку SoundCloud.');scUrl=v;render()};document.querySelector('#toggle').onclick=()=>{if(!audio.src)return;playing?audio.pause():audio.play();playing=!playing;document.querySelector('#toggle').textContent=playing?'Ⅱ':'▶'};document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1);document.querySelector('#vol').oninput=e=>audio.volume=+e.target.value;document.querySelector('#range').oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/100}}
-function play(id){let t=all().find(x=>+x.id===id);if(!t)return;current=t;if(t.url||files[t.id]){audio.src=t.url||files[t.id];audio.play().catch(()=>{});playing=true}else{audio.pause();audio.removeAttribute('src');playing=false}render()}
-function step(d){let a=all(),i=a.findIndex(t=>t.id===current.id);play(a[(i+d+a.length)%a.length].id)}
-function time(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
-audio.ontimeupdate=()=>{let r=document.querySelector('#range');if(r&&audio.duration){r.value=audio.currentTime/audio.duration*100;document.querySelector('#elapsed').textContent=time(audio.currentTime)}};audio.onended=()=>step(1);render();
+
+const demo = [
+  ['Ночной город','NEON KID','AFTER HOURS','violet'],
+  ['Без лишних слов','MIRA','Тихий шум','orange'],
+  ['На повторе','SLOWMODE','LOOP','blue'],
+  ['Пульс','KOSMO','Частоты','pink'],
+  ['До рассвета','LATE NIGHT','02:17 AM','green']
+].map((x,i)=>({id:i+1,title:x[0],artist:x[1],album:x[2],tone:x[3],duration:['2:48','3:12','2:56','3:41','3:06'][i]}));
+
+let library = [];
+let catalogTracks = [];
+let favs = JSON.parse(localStorage.getItem('wave-favs') || '[]');
+let current = demo[0], view = 'home', query = '', scUrl = '', playing = false;
+let catalogQuery = '', catalogBusy = false, catalogError = '', catalogDone = false;
+let catalogSource = 'all';
+const JAMENDO_TEST_CLIENT_ID = '709fa152';
+const audio = new Audio();
+const files = {};
+const app = document.querySelector('#app');
+const all = () => demo.concat(library, catalogTracks);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const duration = n => {
+  const v = Number(n);
+  return Number.isFinite(v) && v > 0 ? Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0') : '—';
+};
+const jamendoClientId = () => localStorage.getItem('wave-jamendo-client-id') || JAMENDO_TEST_CLIENT_ID;
+
+function art(t) {
+  return '<div class="art '+esc(t.tone || 'local')+'"><b>'+esc((t.title || '?')[0])+'</b></div>';
+}
+function row(t,i) {
+  return '<div class="row"><small>'+(i+1)+'</small>'+art(t)+'<div class="meta"><b>'+esc(t.title)+'</b><span>'+esc(t.artist)+'</span></div><span class="album">'+esc(t.album || 'Моя музыка')+'</span><button data-fav="'+esc(t.id)+'" class="heart '+(favs.includes(t.id)?'on':'')+'">♥</button><button data-play="'+esc(t.id)+'" class="play">▶</button></div>';
+}
+function home() {
+  return '<div class="eyebrow">ВОЙДИ В СВОЙ РИТМ</div><h1>Твой звук.<br><i>Твои правила.</i></h1><p class="muted">Музыка, которую хочется оставить на повторе.</p><div class="hero"><div><label>WAVE MIX №01</label><h2>Вечер<br>начинается здесь.</h2><p>Подборка для долгих прогулок и своих мыслей.</p><button class="primary" data-play="1">▶ Слушать микс</button></div><div class="vinyl">WAVE<br>AFTER DARK</div></div><div class="section"><h2>Выбирай волну</h2><div class="moods"><button data-mood="1">🌙<b>Ночной вайб</b><small>Медленно и глубоко</small></button><button data-mood="4">⚡<b>На энергии</b><small>Поймать ритм</small></button><button data-mood="2">☁<b>Спокойствие</b><small>Выдохнуть и плыть</small></button></div></div><div class="section"><h2>В ротации</h2><div class="list">'+demo.slice(0,4).map(row).join('')+'</div></div><div class="connect"><b>♫ Живой музыкальный каталог</b><p>Ищи музыку сразу в Jamendo и Internet Archive.</p><button class="outline" data-view="catalog">Открыть каталог ↗</button></div><div class="connect"><b>☁ SoundCloud внутри WAVE</b><p>Вставь ссылку на публичный трек или плейлист.</p><button class="outline" data-view="soundcloud">Подключить ↗</button></div>';
+}
+function libraryPage(items) {
+  let arr = view === 'favorites' ? items.filter(t=>favs.includes(t.id)) : items;
+  return '<div class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ СРЕДА</div><h1>'+({library:'Моя музыка',favorites:'Избранное',search:'Поиск'}[view]||'Музыка')+'</h1><label class="upload">＋ Добавить аудиофайлы<input id="upload" type="file" accept="audio/*" multiple hidden></label><p class="muted">Свои MP3, WAV, M4A и другие файлы</p><div class="list">'+(arr.length?arr.map(row).join(''):'<p class="empty">Пока пусто. Добавь музыку или отметь треки сердечком.</p>')+'</div>';
+}
+function catalogPage() {
+  const shown = catalogTracks.filter(t=>catalogSource==='all' || t.source===catalogSource);
+  const clientId = jamendoClientId();
+  return '<div class="eyebrow">ДВА ОТКРЫТЫХ МУЗЫКАЛЬНЫХ ИСТОЧНИКА</div><h1>Каталог<span class="orange">.</span></h1><p class="muted">Один поиск по Jamendo и Internet Archive. Доступны композиции с указанными свободными лицензиями.</p><div class="catalog-search"><input id="catalog-input" value="'+esc(catalogQuery)+'" placeholder="Название трека или исполнитель..."><button id="catalog-search-btn" '+(catalogBusy?'disabled':'')+'>'+(catalogBusy?'Ищем…':'Найти музыку')+'</button></div><div class="catalog-settings"><label>Jamendo Client ID <input id="jamendo-id" value="'+esc(clientId)+'" autocomplete="off"></label><button id="save-jamendo-id" class="outline">Сохранить ключ</button><small>Встроенный ключ — тестовый. Для постоянного использования вставь свой Client ID из кабинета разработчика Jamendo.</small></div><div class="source-filters"><button data-source="all" class="'+(catalogSource==='all'?'active':'')+'">Все источники</button><button data-source="Jamendo" class="'+(catalogSource==='Jamendo'?'active':'')+'">Jamendo</button><button data-source="Internet Archive" class="'+(catalogSource==='Internet Archive'?'active':'')+'">Internet Archive</button></div>'+(catalogError?'<p class="catalog-error">'+esc(catalogError)+'</p>':'')+(catalogBusy?'<div class="empty">Ищем композиции в двух каталогах…</div>':'')+(catalogDone&&!catalogBusy&&!shown.length?'<div class="empty">Ничего не найдено с подходящими данными о лицензии. Попробуй другой запрос.</div>':'')+(shown.length?'<div class="catalog-count">Найдено: '+shown.length+'</div><div class="list">'+shown.map(row).join('')+'</div>':'')+'<p class="catalog-footnote">Лицензии и доступность файлов определяются правообладателями и самим архивом. Перед повторным использованием проверь условия конкретной записи.</p>';
+}
+function soundcloud() {
+  let embed = scUrl?'<iframe title="SoundCloud player" width="100%" height="166" scrolling="no" frameborder="0" allow="autoplay" src="https://w.soundcloud.com/player/?url='+encodeURIComponent(scUrl)+'&color=%23a78bfa&visual=true"></iframe>':'<div class="empty">♫<br>Твой SoundCloud появится здесь</div>';
+  return '<div class="eyebrow">ВНЕШНИЙ КАТАЛОГ</div><h1>SoundCloud<span class="orange">.</span></h1><p class="muted">Официальный встроенный плеер для публичных ссылок.</p><div class="scbox"><div class="cloud">☁</div><h2>Добавь ссылку на звук</h2><p>Вставь адрес публичного трека или плейлиста SoundCloud.</p><div class="url"><input id="scinput" placeholder="https://soundcloud.com/artist/track" value="'+esc(scUrl)+'"><button id="load">Открыть</button></div><small>Доступность зависит от автора и региона.</small></div><div class="embed">'+embed+'</div>';
+}
+function render() {
+  let items = all().filter(t=>(t.title+' '+t.artist+' '+(t.album||'')).toLowerCase().includes(query.toLowerCase()));
+  app.innerHTML = '<div class="layout"><aside><div class="logo"><strong>w.</strong><span>WAVE<small>YOUR SOUND SPACE</small></span></div><label>МЕНЮ</label><button data-view="home">⌂　Главная</button><button data-view="search">⌕　Поиск</button><button data-view="catalog">♫　Каталог</button><button data-view="library">▤　Моя музыка</button><button data-view="soundcloud">◉　SoundCloud</button><label class="collection">КОЛЛЕКЦИЯ</label><button data-view="favorites">♡　Избранное</button><div class="aside-note">♫<b>Музыка — это место</b><small>Собирай своё звучание.</small></div></aside><main><header><div class="mobilelogo">w. <b>WAVE</b></div><div class="search">⌕ <input id="search" placeholder="Трек, исполнитель или альбом..." value="'+esc(query)+'"></div><div class="avatar">W</div></header><section>'+(view==='home'?home():view==='soundcloud'?soundcloud():view==='catalog'?catalogPage():libraryPage(items))+'</section></main></div><footer><div class="now">'+art(current)+'<div><b>'+esc(current.title)+'</b><small>'+esc(current.artist)+'</small></div></div><div class="controls"><div><button id="prev">◀</button><button id="toggle" class="big">'+(playing?'Ⅱ':'▶')+'</button><button id="next">▶</button></div><div class="seek"><span id="elapsed">0:00</span><input id="range" type="range" min="0" max="100" value="0"><span>'+(current.duration||'—')+'</span></div></div><div class="volume">♫ <input id="vol" type="range" min="0" max="1" step=".01" value=".8"></div></footer><nav class="mobile-nav"><button data-view="home">⌂<small>Главная</small></button><button data-view="search">⌕<small>Поиск</small></button><button data-view="catalog">♫<small>Каталог</small></button><button data-view="library">▤<small>Моё</small></button></nav>';
+
+  app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;query='';render();});
+  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play));
+  app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{let id=b.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);localStorage.setItem('wave-favs',JSON.stringify(favs));render();});
+  app.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>play(b.dataset.mood));
+  app.querySelectorAll('[data-source]').forEach(b=>b.onclick=()=>{catalogSource=b.dataset.source;render();});
+  const s=app.querySelector('#search');
+  s.onkeydown=e=>{if(e.key==='Enter'){query=s.value;view='search';render();}};
+  s.oninput=e=>{query=e.target.value;if(view!=='search'){view='search';render();let n=app.querySelector('#search');n.focus();n.setSelectionRange(query.length,query.length);}};
+  const u=app.querySelector('#upload');
+  if(u)u.onchange=e=>{Array.from(e.target.files).forEach(f=>{let id='local-'+Date.now()+'-'+Math.random().toString(16).slice(2);files[id]=URL.createObjectURL(f);library.push({id,title:f.name.replace(/\.[^.]+$/,''),artist:'Локальный файл',album:'Моя музыка',tone:'local',url:files[id]});});render();};
+  const l=app.querySelector('#load');
+  if(l)l.onclick=()=>{let v=app.querySelector('#scinput').value.trim();if(!/^https?:\/\/(www\.)?soundcloud\.com\//i.test(v))return alert('Вставь корректную ссылку SoundCloud.');scUrl=v;render();};
+  const cs=app.querySelector('#catalog-search-btn');
+  if(cs)cs.onclick=()=>{catalogQuery=app.querySelector('#catalog-input').value.trim();searchCatalog();};
+  const ci=app.querySelector('#catalog-input');
+  if(ci)ci.onkeydown=e=>{if(e.key==='Enter'){catalogQuery=ci.value.trim();searchCatalog();}};
+  const save=app.querySelector('#save-jamendo-id');
+  if(save)save.onclick=()=>{let val=app.querySelector('#jamendo-id').value.trim();if(!val)return alert('Введи Client ID.');localStorage.setItem('wave-jamendo-client-id',val);alert('Client ID сохранён на этом устройстве.');};
+  document.querySelector('#toggle').onclick=()=>{if(!audio.src)return;if(playing)audio.pause();else audio.play().catch(()=>{});playing=!playing;document.querySelector('#toggle').textContent=playing?'Ⅱ':'▶';};
+  document.querySelector('#prev').onclick=()=>step(-1);
+  document.querySelector('#next').onclick=()=>step(1);
+  document.querySelector('#vol').oninput=e=>audio.volume=+e.target.value;
+  document.querySelector('#range').oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/100;};
+}
+function play(id) {
+  let t=all().find(x=>String(x.id)===String(id));
+  if(!t)return;
+  current=t;
+  if(t.url){audio.src=t.url;audio.play().then(()=>{playing=true;updateToggle();}).catch(()=>{playing=false;updateToggle();});playing=true;}
+  else {audio.pause();audio.removeAttribute('src');playing=false;}
+  render();
+}
+function updateToggle(){const b=document.querySelector('#toggle');if(b)b.textContent=playing?'Ⅱ':'▶';}
+function step(d) {let a=all(),i=a.findIndex(t=>String(t.id)===String(current.id));play(a[(i+d+a.length)%a.length].id);}
+function time(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
+
+function hasFreeLicense(value) {
+  const s=String(value||'').toLowerCase();
+  return s.includes('creativecommons.org/licenses/') || s.includes('creativecommons.org/publicdomain/') || s.includes('creativecommons.org/publicdomain/zero/');
+}
+async function jamendoSearch(q) {
+  const id=jamendoClientId();
+  const base='https://api.jamendo.com/v3.0/tracks/';
+  const common={client_id:id,format:'json',limit:'25',audioformat:'mp32',type:'single albumtrack',include:'licenses'};
+  const requests=['namesearch','artist_name'].map(field=>{
+    const p=new URLSearchParams(common);p.set(field,q);
+    return fetch(base+'?'+p.toString()).then(r=>{if(!r.ok)throw new Error('Jamendo: HTTP '+r.status);return r.json();});
+  });
+  const payloads=await Promise.all(requests);
+  const map=new Map();
+  payloads.forEach(data=>(data.results||[]).forEach(t=>{
+    if(!t.audio || !hasFreeLicense(t.license_ccurl))return;
+    map.set(String(t.id),{id:'jamendo-'+t.id,title:t.name,artist:t.artist_name,album:t.album_name||'Jamendo',tone:'violet',duration:duration(t.duration),url:t.audio,image:t.album_image||t.image,source:'Jamendo',license:t.license_ccurl});
+  }));
+  return Array.from(map.values());
+}
+async function archiveSearch(q) {
+  const p=new URLSearchParams({q:'mediatype:audio AND ('+JSON.stringify(q)+' OR title:'+JSON.stringify(q)+' OR creator:'+JSON.stringify(q)+')',fl:'identifier,title,creator,year',rows:'12',output:'json'});
+  const response=await fetch('https://archive.org/advancedsearch.php?'+p.toString());
+  if(!response.ok)throw new Error('Internet Archive: HTTP '+response.status);
+  const data=await response.json();
+  const docs=(data.response&&data.response.docs)||[];
+  const items=await Promise.all(docs.slice(0,10).map(async item=>{
+    try {
+      const mr=await fetch('https://archive.org/metadata/'+encodeURIComponent(item.identifier));
+      if(!mr.ok)return null;
+      const meta=await mr.json();
+      const license=meta.metadata&& (meta.metadata.licenseurl||meta.metadata.license);
+      if(!hasFreeLicense(license))return null;
+      const filesList=meta.files||[];
+      const file=filesList.find(f=>/\.(mp3|m4a|ogg|flac|wav)$/i.test(f.name||'') && !String(f.source||'').includes('derivative'));
+      if(!file)return null;
+      return {id:'archive-'+item.identifier,title:item.title||item.identifier,artist:item.creator||'Internet Archive',album:'Internet Archive',tone:'blue',duration:'—',url:'https://archive.org/download/'+encodeURIComponent(item.identifier)+'/'+file.name.split('/').map(encodeURIComponent).join('/'),source:'Internet Archive',license:license};
+    } catch(e){return null;}
+  }));
+  return items.filter(Boolean);
+}
+async function searchCatalog() {
+  if(!catalogQuery)return;
+  catalogBusy=true;catalogDone=false;catalogError='';catalogTracks=[];view='catalog';render();
+  const q=catalogQuery;
+  const outcomes=await Promise.allSettled([jamendoSearch(q),archiveSearch(q)]);
+  const results=[];
+  let errors=[];
+  outcomes.forEach((o,i)=>{
+    if(o.status==='fulfilled')results.push(...o.value);
+    else errors.push((i===0?'Jamendo: ':'Internet Archive: ')+((o.reason&&o.reason.message)||'ошибка запроса'));
+  });
+  catalogTracks=results;
+  catalogBusy=false;catalogDone=true;
+  if(errors.length===2)catalogError='Оба каталога временно недоступны. '+errors.join(' ');
+  else if(errors.length)catalogError=errors.join(' ')+' Остальные результаты показаны.';
+  render();
+}
+audio.ontimeupdate=()=>{let r=document.querySelector('#range');if(r&&audio.duration){r.value=audio.currentTime/audio.duration*100;let e=document.querySelector('#elapsed');if(e)e.textContent=time(audio.currentTime);}};
+audio.onended=()=>step(1);
+audio.volume=.8;
+render();
