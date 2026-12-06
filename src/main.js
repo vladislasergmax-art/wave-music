@@ -10,7 +10,7 @@ const demo = [
 
 let library = [];
 let catalogTracks = [];
-let favs = JSON.parse(localStorage.getItem('wave-favs') || '[]');
+let favs = JSON.parse(localStorage.getItem('wave-favs') || '[]').map(String);
 let current = demo[0], view = 'home', query = '', scUrl = '', playing = false;
 let catalogQuery = '', catalogBusy = false, catalogError = '', catalogDone = false;
 let catalogSource = 'all';
@@ -30,7 +30,7 @@ function art(t) {
   return '<div class="art '+esc(t.tone || 'local')+'"><b>'+esc((t.title || '?')[0])+'</b></div>';
 }
 function row(t,i) {
-  return '<div class="row"><small>'+(i+1)+'</small>'+art(t)+'<div class="meta"><b>'+esc(t.title)+'</b><span>'+esc(t.artist)+'</span></div><span class="album">'+esc(t.album || 'Моя музыка')+'</span><button data-fav="'+esc(t.id)+'" class="heart '+(favs.includes(t.id)?'on':'')+'">♥</button><button data-play="'+esc(t.id)+'" class="play">▶</button></div>';
+  return '<div class="row"><small>'+(i+1)+'</small>'+art(t)+'<div class="meta"><b>'+esc(t.title)+'</b><span>'+esc(t.artist)+'</span></div><span class="album">'+esc(t.album || 'Моя музыка')+'</span><button data-fav="'+esc(t.id)+'" class="heart '+(favs.includes(String(t.id))?'on':'')+'">♥</button><button data-play="'+esc(t.id)+'" class="play">▶</button></div>';
 }
 function home() {
   return '<div class="eyebrow">ВОЙДИ В СВОЙ РИТМ</div><h1>Твой звук.<br><i>Твои правила.</i></h1><p class="muted">Музыка, которую хочется оставить на повторе.</p><div class="hero"><div><label>WAVE MIX №01</label><h2>Вечер<br>начинается здесь.</h2><p>Подборка для долгих прогулок и своих мыслей.</p><button class="primary" data-play="1">▶ Слушать микс</button></div><div class="vinyl">WAVE<br>AFTER DARK</div></div><div class="section"><h2>Выбирай волну</h2><div class="moods"><button data-mood="1">🌙<b>Ночной вайб</b><small>Медленно и глубоко</small></button><button data-mood="4">⚡<b>На энергии</b><small>Поймать ритм</small></button><button data-mood="2">☁<b>Спокойствие</b><small>Выдохнуть и плыть</small></button></div></div><div class="section"><h2>В ротации</h2><div class="list">'+demo.slice(0,4).map(row).join('')+'</div></div><div class="connect"><b>♫ Живой музыкальный каталог</b><p>Ищи музыку сразу в Jamendo и Internet Archive.</p><button class="outline" data-view="catalog">Открыть каталог ↗</button></div><div class="connect"><b>☁ SoundCloud внутри WAVE</b><p>Вставь ссылку на публичный трек или плейлист.</p><button class="outline" data-view="soundcloud">Подключить ↗</button></div>';
