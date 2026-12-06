@@ -145,7 +145,7 @@ async function musicBrainzMetadata(q) {
   return (data.recordings||[]).map(t=>({title:t.title,artist:(t['artist-credit']||[]).map(a=>a.name||a.artist&&a.artist.name).filter(Boolean).join(' '),album:t.releases&&t.releases[0]&&t.releases[0].title}));
 }
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9а-яё]+/gi,' ').trim();}
-function isJunkResult(t){return /\\btype[\\s_-]*beat\\b|\\bfree\\s+.{0,35}\\bbeat\\b|\\b(prod(uced)? by|instrumental type beat)\\b/i.test(String(t.title||''));}
+function isJunkResult(t){const title=String(t.title||'').toLowerCase().replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();return title.includes('type beat') || (title.startsWith('free ') && title.includes(' beat')) || title.includes('instrumental type beat') || title.startsWith('prod by ');}
 async function soundcloudSearch(q){const clientId=localStorage.getItem('wave-soundcloud-client-id');if(!clientId)return [];const p=new URLSearchParams({q,client_id:clientId,limit:'20'});const r=await fetch('https://api-v2.soundcloud.com/search/tracks?'+p.toString());if(!r.ok)throw new Error('SoundCloud: HTTP '+r.status);const data=await r.json();return (data.collection||[]).map(x=>x.track||x).filter(t=>t.id&&t.title&&t.permalink_url).map(t=>({id:'soundcloud-'+t.id,title:t.title,artist:t.user&&t.user.username||'SoundCloud',album:'SoundCloud',tone:'orange',duration:duration((t.duration||0)/1000),source:'SoundCloud · встроенный плеер',soundcloudUrl:t.permalink_url,image:t.artwork_url}));}
 function enrichFromMetadata(tracks, metadata) {
   const pool=metadata.flat();
