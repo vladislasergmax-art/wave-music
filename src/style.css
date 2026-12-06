@@ -19,3 +19,5 @@
 @media(max-width:600px){.catalog-search{gap:5px}.catalog-search input{font-size:11px;padding:0 5px}.catalog-search button{padding:10px 11px;font-size:10px}.catalog-settings{grid-template-columns:1fr}.catalog-settings small{grid-column:1}.catalog-settings .outline{justify-self:start}}
 
 .search{gap:7px}.search button{flex:0 0 32px;width:32px;height:30px;border:0;border-radius:8px;background:#c4aaff;color:#1b1426;font-size:19px;font-weight:800;display:grid;place-items:center}.search button:active{transform:scale(.96)}
+
+.sc-search-link{display:inline-block;margin:8px 0 16px;color:#c4aaff;font-size:12px;text-decoration:none}.sc-search-link:hover{text-decoration:underline}
