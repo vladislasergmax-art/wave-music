@@ -17,3 +17,5 @@
 .catalog-error{padding:12px;border:1px solid #754d43;border-radius:10px;color:#f2b49d;background:#2b1d1b;font-size:11px;line-height:1.5}
 .catalog-footnote{font-size:10px;line-height:1.5;color:#77717f;margin-top:18px}
 @media(max-width:600px){.catalog-search{gap:5px}.catalog-search input{font-size:11px;padding:0 5px}.catalog-search button{padding:10px 11px;font-size:10px}.catalog-settings{grid-template-columns:1fr}.catalog-settings small{grid-column:1}.catalog-settings .outline{justify-self:start}}
+
+.search{gap:7px}.search button{flex:0 0 32px;width:32px;height:30px;border:0;border-radius:8px;background:#c4aaff;color:#1b1426;font-size:19px;font-weight:800;display:grid;place-items:center}.search button:active{transform:scale(.96)}
