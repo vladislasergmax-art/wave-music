@@ -41,11 +41,11 @@ function libraryPage(items) {
 }
 function catalogPage() {
   const shown = catalogTracks;
-  return '<div class="eyebrow">ЕДИНЫЙ ПОИСК ПО МУЗЫКАЛЬНЫМ КАТАЛОГАМ</div><h1>Вся музыка<span class="orange">.</span></h1><p class="muted">Введи название или исполнителя в единственную строку поиска сверху. WAVE проверит все источники одновременно и соберёт результаты здесь.</p>'+(catalogQuery?'<div class="catalog-count">Запрос: <b>'+esc(catalogQuery)+'</b></div>':'<div class="empty">Например: OG Buda — Порш</div>')+(catalogBusy?'<div class="empty">Ищем сразу во всех подключённых каталогах…</div>':'')+(catalogError?'<p class="catalog-error">'+esc(catalogError)+'</p>':'')+(catalogDone&&!catalogBusy&&!shown.length?'<div class="empty">Ничего не найдено. Попробуй другое написание или исполнителя.</div>':'')+(shown.length?'<div class="catalog-count">Найдено воспроизводимых вариантов: '+shown.length+'</div><div class="list">'+shown.map(row).join('')+'</div>':'')+'<p class="catalog-footnote">В списке показываются только результаты с доступным аудио или превью. Условия использования определяются каждым источником.</p>';
+  return '<div class="eyebrow">ЕДИНЫЙ ПОИСК ПО МУЗЫКАЛЬНЫМ КАТАЛОГАМ</div><h1>Вся музыка<span class="orange">.</span></h1><p class="muted">Введи название или исполнителя в единственную строку поиска сверху. WAVE проверит все источники одновременно и соберёт результаты здесь.</p>'+(catalogQuery?'<div class="catalog-count">Запрос: <b>'+esc(catalogQuery)+'</b></div><a class="sc-search-link" href="https://soundcloud.com/search/sounds?q='+encodeURIComponent(catalogQuery)+'" target="_blank" rel="noopener">Искать этот запрос в SoundCloud ↗</a>':'<div class="empty">Например: OG Buda — Порш</div>')+(catalogBusy?'<div class="empty">Ищем сразу во всех подключённых каталогах…</div>':'')+(catalogError?'<p class="catalog-error">'+esc(catalogError)+'</p>':'')+(catalogDone&&!catalogBusy&&!shown.length?'<div class="empty">Ничего не найдено. Попробуй другое написание или исполнителя.</div>':'')+(shown.length?'<div class="catalog-count">Найдено воспроизводимых вариантов: '+shown.length+'</div><div class="list">'+shown.map(row).join('')+'</div>':'')+'<p class="catalog-footnote">В списке показываются только результаты с доступным аудио или превью. Условия использования определяются каждым источником.</p>';
 }
 function soundcloud() {
   let embed = scUrl?'<iframe title="SoundCloud player" width="100%" height="166" scrolling="no" frameborder="0" allow="autoplay" src="https://w.soundcloud.com/player/?url='+encodeURIComponent(scUrl)+'&color=%23a78bfa&visual=true"></iframe>':'<div class="empty">♫<br>Твой SoundCloud появится здесь</div>';
-  return '<div class="eyebrow">ВНЕШНИЙ КАТАЛОГ</div><h1>SoundCloud<span class="orange">.</span></h1><p class="muted">Официальный встроенный плеер для публичных ссылок.</p><div class="scbox"><div class="cloud">☁</div><h2>Добавь ссылку на звук</h2><p>Вставь адрес публичного трека или плейлиста SoundCloud.</p><div class="url"><input id="scinput" placeholder="https://soundcloud.com/artist/track" value="'+esc(scUrl)+'"><button id="load">Открыть</button></div><div class="url"><input id="scclient" placeholder="SoundCloud API Client ID (если есть)" value="'+esc(localStorage.getItem('wave-soundcloud-client-id')||'')+'"><button id="savesc">Сохранить</button></div><small>Client ID нужен для поиска SoundCloud в общей выдаче. Его получают при регистрации приложения SoundCloud for Developers.</small></div><div class="embed">'+embed+'</div>';
+  return '<div class="eyebrow">ВНЕШНИЙ КАТАЛОГ</div><h1>SoundCloud<span class="orange">.</span></h1><p class="muted">Официальный встроенный плеер для публичных ссылок.</p><div class="scbox"><div class="cloud">☁</div><h2>Добавь ссылку на звук</h2><p>Вставь адрес публичного трека или плейлиста SoundCloud.</p><div class="url"><input id="scinput" placeholder="https://soundcloud.com/artist/track" value="'+esc(scUrl)+'"><button id="load">Открыть</button></div><small>Публичные треки и плейлисты доступны через официальный плеер, если автор разрешил встраивание.</small></div><div class="embed">'+embed+'</div>';
 }
 function render() {
   let items = all().filter(t=>(t.title+' '+t.artist+' '+(t.album||'')).toLowerCase().includes(query.toLowerCase()));
@@ -63,7 +63,6 @@ function render() {
   if(u)u.onchange=e=>{Array.from(e.target.files).forEach(f=>{let id='local-'+Date.now()+'-'+Math.random().toString(16).slice(2);files[id]=URL.createObjectURL(f);library.push({id,title:f.name.replace(/\.[^.]+$/,''),artist:'Локальный файл',album:'Моя музыка',tone:'local',url:files[id]});});render();};
   const l=app.querySelector('#load');
   if(l)l.onclick=()=>{let v=app.querySelector('#scinput').value.trim();if(!/^https?:\/\/(www\.)?soundcloud\.com\//i.test(v))return alert('Вставь корректную ссылку SoundCloud.');scUrl=v;render();};
-  const saveSc=app.querySelector('#savesc');if(saveSc)saveSc.onclick=()=>{localStorage.setItem('wave-soundcloud-client-id',app.querySelector('#scclient').value.trim());alert('SoundCloud Client ID сохранён.');};
 
   document.querySelector('#toggle').onclick=()=>{if(!audio.src)return;if(playing)audio.pause();else audio.play().catch(()=>{});playing=!playing;document.querySelector('#toggle').textContent=playing?'Ⅱ':'▶';};
   document.querySelector('#prev').onclick=()=>step(-1);
@@ -146,7 +145,7 @@ async function musicBrainzMetadata(q) {
 }
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9а-яё]+/gi,' ').trim();}
 function isJunkResult(t){const title=String(t.title||'').toLowerCase().replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();return title.includes('type beat') || (title.startsWith('free ') && title.includes(' beat')) || title.includes('instrumental type beat') || title.startsWith('prod by ');}
-async function soundcloudSearch(q){const clientId=localStorage.getItem('wave-soundcloud-client-id');if(!clientId)return [];const p=new URLSearchParams({q,client_id:clientId,limit:'20'});const r=await fetch('https://api-v2.soundcloud.com/search/tracks?'+p.toString());if(!r.ok)throw new Error('SoundCloud: HTTP '+r.status);const data=await r.json();return (data.collection||[]).map(x=>x.track||x).filter(t=>t.id&&t.title&&t.permalink_url).map(t=>({id:'soundcloud-'+t.id,title:t.title,artist:t.user&&t.user.username||'SoundCloud',album:'SoundCloud',tone:'orange',duration:duration((t.duration||0)/1000),source:'SoundCloud · встроенный плеер',soundcloudUrl:t.permalink_url,image:t.artwork_url}));}
+
 function enrichFromMetadata(tracks, metadata) {
   const pool=metadata.flat();
   return tracks.map(t=>{
@@ -180,7 +179,7 @@ async function archiveSearch(q) {
 async function searchCatalog() {
   if(!catalogQuery)return;const requestId=++catalogRequestId;
   catalogBusy=true;catalogDone=false;catalogError='';catalogTracks=[];view='catalog';render();const q=catalogQuery;
-  const providers=[['Jamendo',()=>jamendoSearch(q),true],['Internet Archive',()=>archiveSearch(q),true],['Audius',()=>audiusSearch(q),true],['Deezer',()=>deezerSearch(q),true],['SoundCloud',()=>soundcloudSearch(q),true],['Apple metadata',()=>itunesMetadata(q),false],['MusicBrainz metadata',()=>musicBrainzMetadata(q),false]];
+  const providers=[['Jamendo',()=>jamendoSearch(q),true],['Internet Archive',()=>archiveSearch(q),true],['Audius',()=>audiusSearch(q),true],['Deezer',()=>deezerSearch(q),true],['Apple metadata',()=>itunesMetadata(q),false],['MusicBrainz metadata',()=>musicBrainzMetadata(q),false]];
   const errors=[],metadata=[];let completed=0;
   await Promise.all(providers.map(async ([name,fn,isPlayable])=>{
     try{const data=await fn();if(requestId!==catalogRequestId)return;
